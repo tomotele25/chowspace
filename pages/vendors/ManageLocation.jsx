@@ -73,26 +73,36 @@ export default function ManageLocation() {
     resolveManagerId();
   }, [role, sessionUserId, sessionVendorId, token]);
 
-  // Step 2: fetch locations using managerId (same endpoint for both roles now)
-  useEffect(() => {
-    if (!managerId) return;
-    const fetchLocations = async () => {
-      try {
-        const res = await axios.get(
-          `${BACKENDURL}/api/locations/manager/${managerId}`,
-        );
-        if (res.data?.vendor?._id) setVendorId(res.data.vendor._id);
-        setLocations(res.data.locations || []);
-      } catch (err) {
-        console.error("Failed to fetch locations:", err);
-        setMessage({
-          type: "error",
-          text: "Couldn't load delivery locations. Please refresh.",
-        });
+  // Step 2: fetch locations using managerId (same endpoint for both roles now).
+  // The endpoint is staff-only, so it needs the token — without it every
+  // request was refused and the page showed 0 zones.
+  const fetchLocations = async () => {
+    try {
+      const res = await axios.get(
+        `${BACKENDURL}/api/locations/manager/${managerId}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (res.data?.vendor?._id) setVendorId(res.data.vendor._id);
+      setLocations(res.data.locations || []);
+    } catch (err) {
+      // 404 is how this endpoint says "no zones yet".
+      if (err.response?.status === 404) {
+        setLocations([]);
+        return;
       }
-    };
+      console.error("Failed to fetch locations:", err);
+      setMessage({
+        type: "error",
+        text: "Couldn't load delivery locations. Please refresh.",
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!managerId || !token) return;
     fetchLocations();
-  }, [managerId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [managerId, token]);
 
   // Auto-dismiss toast
   useEffect(() => {
@@ -106,7 +116,7 @@ const handleSubmit = async (e) => {
   e.preventDefault();
   if (!token) return setMessage({ type: "error", text: "Missing token." });
   try {
-    const res = await axios.post(
+    await axios.post(
       `${BACKENDURL}/api/createVendorLocation`,
       { managerId, location, price },
       { headers: { Authorization: `Bearer ${token}` } },
@@ -115,7 +125,7 @@ const handleSubmit = async (e) => {
     setLocation("");
     setPrice("");
     setFormOpen(false);
-    setLocations((prev) => [...prev, res.data.location]);
+    await fetchLocations();
   } catch (err) {
     setMessage({
       type: "error",
@@ -132,15 +142,14 @@ const handleSubmit = async (e) => {
   const saveEdit = async (id) => {
     if (!token || !managerId) return;
     try {
-      const res = await axios.put(
+      await axios.put(
         `${BACKENDURL}/api/locations/${managerId}`,
         { locations: [{ ...editValues, _id: id }] },
         { headers: { Authorization: `Bearer ${token}` } },
       );
-      const updatedLoc = res.data.locations.find((l) => l._id === id);
-      setLocations((prev) =>
-        prev.map((loc) => (loc._id === id ? updatedLoc : loc)),
-      );
+      // Re-read rather than patch in place: the response's row can carry a
+      // different _id than the one edited.
+      await fetchLocations();
       setEditingId(null);
       setMessage({ type: "success", text: "Location updated!" });
     } catch (err) {

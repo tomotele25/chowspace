@@ -103,7 +103,6 @@ export default function VendorLocation() {
   const [storeStatus] = useState("opened");
   const [location, setLocation] = useState("");
   const [price, setPrice] = useState("");
-  const [managerId, setManagerId] = useState(null);
   const [locations, setLocations] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editValues, setEditValues] = useState({ location: "", price: "" });
@@ -125,44 +124,44 @@ export default function VendorLocation() {
     if (status === "unauthenticated") router.push("/Login");
   }, [status]);
 
-  const refetchLocations = async (mId) => {
+  // A vendor reads its zones straight from its own vendor id — the same
+  // endpoint checkout quotes from, so this list is exactly what customers are
+  // charged. It used to detour through the store's manager account, which
+  // left vendors with no manager on a permanent skeleton, and the manager
+  // endpoint has required a token since it was guarded — a token this call
+  // never sent, so every vendor saw 0 zones.
+  const refetchLocations = async () => {
     try {
-      const res = await axios.get(`${BACKENDURL}/api/locations/manager/${mId}`);
+      const res =
+        role === "manager"
+          ? await axios.get(
+              `${BACKENDURL}/api/locations/manager/${sessionUserId}`,
+              { headers: { Authorization: `Bearer ${token}` } },
+            )
+          : await axios.get(`${BACKENDURL}/api/locations/${sessionVendorId}`);
       setLocations(res.data.locations || []);
     } catch (err) {
-      console.error("Failed to fetch locations:", err);
+      // The manager endpoint answers 404 for "no zones yet".
+      if (err.response?.status === 404) {
+        setLocations([]);
+      } else {
+        console.error("Failed to fetch locations:", err);
+        toast.error("Couldn't load your delivery zones. Please refresh.");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  // Step 1: resolve managerId
   useEffect(() => {
     if (!role || !token) return;
-    if (role === "manager") {
-      setManagerId(sessionUserId);
+    if (role !== "manager" && !sessionVendorId) {
+      setLoading(false);
       return;
     }
-    if (!sessionVendorId) return;
-    const resolve = async () => {
-      try {
-        const res = await axios.get(`${BACKENDURL}/api/getManagerByVendorId`, {
-          params: { vendorId: sessionVendorId },
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.data?.managerId) setManagerId(res.data.managerId);
-      } catch (err) {
-        toast.error("Could not resolve manager account.");
-      }
-    };
-    resolve();
-  }, [role, sessionUserId, sessionVendorId, token]);
-
-  // Step 2: fetch locations
-  useEffect(() => {
-    if (!managerId) return;
-    refetchLocations(managerId);
-  }, [managerId]);
+    refetchLocations();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role, token, sessionVendorId, sessionUserId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -179,7 +178,7 @@ export default function VendorLocation() {
       setLocation("");
       setPrice("");
       setFormOpen(false);
-      await refetchLocations(managerId);
+      await refetchLocations();
     } catch (err) {
       toast.dismiss(tid);
       toast.error(err.response?.data?.message || "Failed to create location.");
@@ -192,16 +191,19 @@ export default function VendorLocation() {
   };
 
   const saveEdit = async (id) => {
-    if (!token || !managerId) return;
+    if (!token) return;
     const tid = toast.loading("Saving…");
     try {
-      const res = await axios.put(
-        `${BACKENDURL}/api/locations/${managerId}`,
+      // The server takes the store from the token and ignores this path
+      // segment; it's only there because the route has one.
+      await axios.put(
+        `${BACKENDURL}/api/locations/self`,
         { locations: [{ ...editValues, _id: id }] },
         { headers: { Authorization: `Bearer ${token}` } },
       );
-      const updated = res.data.locations.find((l) => l._id === id);
-      setLocations((prev) => prev.map((l) => (l._id === id ? updated : l)));
+      // Re-read rather than patch in place: the response's row can carry a
+      // different _id than the one edited.
+      await refetchLocations();
       setEditingId(null);
       toast.dismiss(tid);
       toast.success("Location updated!");
