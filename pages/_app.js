@@ -11,10 +11,7 @@ import { useState, useEffect } from "react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { installAxiosSafety } from "@/lib/axiosSafety";
-import AndroidInstallBanner from "@/components/AndroidInstallBanner";
-import { getStoredReferralCode, trackReferralInstall } from "@/lib/referral";
-// import PWAInstallPrompt from "../components/PWAInstallPromt";
-// import IOSInstallNotice from "@/components/IOSInstallNotice";
+import GetAppSheet from "@/components/GetAppSheet";
 
 // Registered at module scope so it is in place before any component mounts
 // and fires its first request.
@@ -67,15 +64,6 @@ export default function App({ Component, pageProps }) {
     };
   }, []);
 
-  // Influencer install attribution: whichever device fires the browser's
-  // native "installed" event, credit whatever referral code is still stored
-  // (see lib/referral.js) — silently skipped if there isn't one.
-  useEffect(() => {
-    const onInstalled = () => trackReferralInstall(getStoredReferralCode());
-    window.addEventListener("appinstalled", onInstalled);
-    return () => window.removeEventListener("appinstalled", onInstalled);
-  }, []);
-
   return (
     <div className={inter.className}>
       <Toaster position="top-right" />
@@ -85,9 +73,7 @@ export default function App({ Component, pageProps }) {
           <SessionProvider session={pageProps.session} refetchOnWindowFocus={false}>
             <NetworkStatus />
             {loading ? <Loader /> : <Component {...pageProps} />}
-            <AndroidInstallBanner />
-            {/* <PWAInstallPrompt /> */}
-            {/* <IOSInstallNotice /> */}
+            <GetAppSheet />
             <SpeedInsights />
             <Analytics />
           </SessionProvider>

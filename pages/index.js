@@ -15,7 +15,6 @@ import ContactSupport from "@/components/ContactSupport";
 import Categories from "@/components/Categories";
 import VendorSkeletonCard from "@/components/VendorSkeletonCard";
 import ErrorState from "@/components/ErrorState";
-import IOSInstallNotice from "@/components/IOSInstallNotice";
 import { cloudinaryResize } from "@/utils/captcha";
 import Image from "next/image";
 import Link from "next/link";
@@ -408,15 +407,11 @@ export default function Home() {
                         </span>
                       </div>
                       <Link
-                        href={
-                          vendor.status === "opened"
-                            ? `/vendors/menu/${vendor.slug}`
-                            : ""
-                        }
-                        className={`block w-full text-center text-xs font-bold py-2 rounded-xl transition-all duration-200 mt-1 ${
+                        href={`/vendors/menu/${encodeURIComponent(vendor.slug)}`}
+                        className={`block w-full text-center text-sm font-semibold px-4 py-2 rounded-xl transition-all duration-200 ${
                           vendor.status === "opened"
                             ? "bg-[#AE2108] text-white hover:bg-[#941B06]"
-                            : "bg-gray-200 text-gray-500 cursor-not-allowed"
+                            : "bg-gray-300 text-gray-600"
                         }`}
                       >
                         View Menu
