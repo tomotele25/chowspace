@@ -202,14 +202,12 @@ export default function Home() {
   const toggleFav = () => setIsFavorite(!isFavorite);
 
   return (
-    <div
-      className="font-sans relative overflow-hidden bg-gradient-to-br from-red-50 via-white to-green-50"
-    >
+    <div className="relative min-h-screen overflow-hidden bg-[#fffdfa] font-sans text-[#211b18] selection:bg-[#AE2108]/15">
       <Head>
         <title>ChowSpace | Order Meals from Trusted Vendors</title>
         <meta
           name="description"
-          content="Order delicious meals from trusted vendors near you on ChowSpace. Fast delivery, great food."
+          content="Order delicious meals from trusted vendors near you on ChowSpace. Discover great food from trusted local vendors on ChowSpace."
         />
 
         {/* Open Graph */}
@@ -219,7 +217,7 @@ export default function Home() {
         />
         <meta
           property="og:description"
-          content="Order delicious meals from trusted vendors near you. Fast delivery, great food."
+          content="Order delicious meals from trusted vendors near you. Discover great food from trusted local vendors on ChowSpace."
         />
         <meta
           property="og:image"
@@ -270,8 +268,39 @@ export default function Home() {
         value={selectedLocation}
         onSelect={chooseLocation}
       />
-      <main>
+      <main className="relative">
         <Navbar />
+
+        {/* Subtle Christmas-season accent: festive, without changing the core brand. */}
+        <div
+          className="relative isolate overflow-hidden bg-[#174936] px-4 py-3 text-center text-white"
+          role="note"
+          aria-label="ChowSpace Christmas season message"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-5 -top-8 h-20 w-20 rounded-full border-[10px] border-[#d7b56d]/20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-4 -bottom-10 h-24 w-24 rounded-full border-[10px] border-white/10"
+          />
+          <p className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium tracking-wide sm:text-sm">
+            <span aria-hidden="true" className="text-[#e8c879]">
+              ✦
+            </span>
+            <span className="font-semibold">
+              The season tastes better together.
+            </span>
+            <span className="hidden text-white/75 sm:inline">
+              Discover something delicious and make every gathering special.
+            </span>
+            <span aria-hidden="true" className="text-[#e8c879]">
+              ✦
+            </span>
+          </p>
+        </div>
+
         <Hero />
         <WrappedBanner />
         <Categories />
@@ -279,18 +308,18 @@ export default function Home() {
 
         {/* ── New Vendors Carousel ── */}
         {!loading && newVendors.length > 0 && (
-          <section className="px-4 sm:px-10 md:px-20 py-12 overflow-hidden">
+          <section className="relative mx-auto max-w-[1440px] overflow-hidden px-4 py-14 sm:px-8 lg:px-14">
             {/* Header */}
-            <div className="flex items-center justify-between mb-10">
+            <div className="mb-8 flex items-end justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="flex items-center justify-center w-10 h-10 rounded-full bg-[#AE2108]/10">
+                <span className="flex items-center justify-center w-10 h-10 rounded-2xl bg-[#AE2108]/10">
                   <Sparkles size={20} className="text-[#AE2108]" />
                 </span>
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight">
+                  <h2 className="text-2xl font-black tracking-tight text-[#211b18] sm:text-3xl">
                     New <span className="text-[#AE2108]">Vendors</span>
                   </h2>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="mt-1 text-sm text-[#81766f]">
                     Fresh additions to ChowSpace
                   </p>
                 </div>
@@ -298,13 +327,13 @@ export default function Home() {
               <div className="flex gap-2">
                 <button
                   onClick={carouselPrev}
-                  className="w-10 h-10 rounded-full border-2 border-gray-200 flex items-center justify-center text-gray-600 hover:border-[#AE2108] hover:text-[#AE2108] hover:bg-red-50 transition-all duration-200"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e9dfd9] bg-white text-[#51443e] shadow-sm transition hover:border-[#AE2108] hover:bg-[#AE2108] hover:text-white"
                 >
                   <ChevronLeft size={18} />
                 </button>
                 <button
                   onClick={carouselNext}
-                  className="w-10 h-10 rounded-full border-2 border-gray-200 flex items-center justify-center text-gray-600 hover:border-[#AE2108] hover:text-[#AE2108] hover:bg-red-50 transition-all duration-200"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e9dfd9] bg-white text-[#51443e] shadow-sm transition hover:border-[#AE2108] hover:bg-[#AE2108] hover:text-white"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -314,7 +343,7 @@ export default function Home() {
             {/* Track */}
             <div
               ref={trackRef}
-              className="relative flex items-center justify-center h-[370px] select-none"
+              className="relative flex h-[390px] select-none items-center justify-center rounded-[2rem] border border-[#d9e6dc] bg-[linear-gradient(135deg,#f7f0eb_0%,#f4f7f0_100%)] sm:h-[410px]"
               onMouseDown={onPointerDown}
               onMouseUp={onPointerUp}
               onTouchStart={onPointerDown}
@@ -344,11 +373,11 @@ export default function Home() {
                   <div
                     key={vendor._id}
                     onClick={() => pos !== "center" && setNewActiveIndex(idx)}
-                    className={`absolute w-72 bg-white rounded-3xl overflow-hidden transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${posStyles[pos]}`}
+                    className={`absolute w-72 overflow-hidden rounded-[1.6rem] border border-black/[0.04] bg-white shadow-[0_18px_55px_-25px_rgba(55,30,20,0.35)] transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${posStyles[pos]}`}
                     style={{ willChange: "transform, opacity" }}
                   >
                     {/* Image */}
-                    <div className="relative w-full h-48">
+                    <div className="relative h-48 w-full">
                       <Image
                         src={cloudinaryResize(vendor.logo, 300) || "/logo.jpg"}
                         alt={vendor.businessName}
@@ -382,7 +411,7 @@ export default function Home() {
                     </div>
 
                     {/* Info */}
-                    <div className="p-4 space-y-2">
+                    <div className="space-y-3 p-5">
                       <h3 className="font-bold text-gray-900 text-sm truncate">
                         {vendor.businessName}
                       </h3>
@@ -440,30 +469,36 @@ export default function Home() {
         )}
 
         {/* ── Main Vendor Section ── */}
-        <section id="vendors" className="px-4 sm:px-10 md:px-20 py-16">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#AE2108] mb-2">
+        <section
+          id="vendors"
+          className="mx-auto max-w-[1440px] px-4 py-16 sm:px-8 lg:px-14"
+        >
+          <div className="mb-10 text-center">
+            <h2 className="mb-3 text-3xl font-black tracking-tight text-[#211b18] sm:text-4xl">
               Discover Top Vendors
             </h2>
-            <p className="text-gray-500 max-w-md mx-auto text-sm sm:text-base">
-              Find the best meals from vendors around you and enjoy swift
-              delivery.
+            <p className="mx-auto max-w-lg text-sm leading-6 text-[#81766f] sm:text-base">
+              Explore food vendors around you, discover something delicious and
+              order with ease.
             </p>
           </div>
 
           {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-between mb-10">
+          <div className="mb-10 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-[#eee5df] bg-white p-3 shadow-[0_8px_30px_-24px_rgba(55,30,20,0.4)] sm:flex-row sm:items-center sm:p-4">
             <input
               type="text"
               placeholder="Search vendors or categories..."
-              className="w-full sm:w-1/2 px-4 py-3 rounded-xl border border-gray-300 shadow-md focus:ring-2 focus:ring-[#AE2108] outline-none text-sm sm:text-base transition-all duration-300"
+              className="w-full rounded-xl border border-[#eee5df] bg-[#fffdfa] px-4 py-3.5 text-sm outline-none transition focus:border-[#AE2108] focus:ring-4 focus:ring-[#AE2108]/10 sm:flex-1 sm:text-base"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
             />
             <select
               value={selectedLocation}
               onChange={(e) => chooseLocation(e.target.value)}
-              className="w-full sm:w-1/4 px-4 py-3 rounded-xl border border-gray-300 shadow-md text-black text-sm sm:text-base focus:ring-2 focus:ring-[#AE2108] outline-none transition-all duration-300"
+              className="w-full rounded-xl border border-[#eee5df] bg-[#fffdfa] px-4 py-3.5 text-sm text-[#332923] outline-none transition focus:border-[#AE2108] focus:ring-4 focus:ring-[#AE2108]/10 sm:w-64 sm:text-base"
             >
               <option value="All">All Locations</option>
               {locations.map((loc, i) => (
@@ -488,7 +523,7 @@ export default function Home() {
               ))}
             </div>
           ) : paginated.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {paginated.map((vendor) => {
                 const isPromoted =
                   vendor.promotionExpiresAt &&
@@ -496,19 +531,19 @@ export default function Home() {
                 return (
                   <div
                     key={vendor._id}
-                    className={`group relative bg-white border rounded-3xl overflow-hidden transition-transform duration-300 shadow-md hover:shadow-2xl hover:scale-105`}
+                    className="group relative overflow-hidden rounded-[1.5rem] border border-[#eee5df] bg-white shadow-[0_8px_30px_-20px_rgba(55,30,20,0.4)] transition duration-300 hover:-translate-y-1 hover:border-[#e4c7bb] hover:shadow-[0_22px_45px_-25px_rgba(55,30,20,0.4)]"
                   >
                     {isPromoted && (
                       <div className="absolute top-3 right-3 z-10 bg-yellow-400 text-[#AE2108] px-3 py-1 text-xs font-bold rounded-full shadow-md animate-pulse ring-2 ring-yellow-300/50">
                         ⭐ Promoted
                       </div>
                     )}
-                    <div className="relative w-full h-56">
+                    <div className="relative h-56 w-full overflow-hidden bg-[#f4ece7]">
                       <Image
                         src={vendor.logo || "/logo.jpg"}
                         alt={vendor.businessName}
                         fill
-                        className="object-cover rounded-t-3xl"
+                        className="object-cover transition duration-700 group-hover:scale-105"
                         priority
                       />
                       {vendor.status === "closed" && (
@@ -527,16 +562,16 @@ export default function Home() {
                         />
                       </div>
                     </div>
-                    <div className="p-4 space-y-2 sm:space-y-3">
-                      <h3 className="text-sm sm:text-base font-bold text-gray-900 truncate">
+                    <div className="space-y-3 p-5">
+                      <h3 className="truncate text-base font-extrabold tracking-tight text-[#211b18]">
                         {vendor.businessName}
                       </h3>
-                      <div className="text-xs sm:text-sm text-gray-500 flex flex-wrap gap-x-2 gap-y-1">
+                      <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-[#81766f] sm:text-sm">
                         <span className="truncate">{vendor.category}</span>
                         <span>•</span>
                         <span className="truncate">{vendor.location}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
+                      <div className="flex items-center gap-2 text-xs text-[#766b64] sm:text-sm">
                         <Clock size={16} className="text-[#AE2108]" />
                         <span>{vendor.deliveryDuration} mins delivery</span>
                       </div>
@@ -616,7 +651,7 @@ export default function Home() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="mt-16 flex justify-center items-center gap-6">
+            <div className="mt-14 flex flex-wrap items-center justify-center gap-3 sm:gap-6">
               <button
                 onClick={goToPrev}
                 disabled={currentPage === 1}

@@ -119,15 +119,12 @@ function BirthdayNudge({ phone: prefillPhone, vendorId }) {
     }
     setSaving(true);
     try {
-      await axios.post(
-        `${BACKENDURL}/api/customers/birthday`,
-        {
-          phone: formatPhoneNumber(cleanPhone),
-          month: dobMonth,
-          day,
-          vendorId,
-        },
-      );
+      await axios.post(`${BACKENDURL}/api/customers/birthday`, {
+        phone: formatPhoneNumber(cleanPhone),
+        month: dobMonth,
+        day,
+        vendorId,
+      });
       setSaved(true);
       try {
         localStorage.setItem(BIRTHDAY_KEY, "1");
@@ -327,9 +324,7 @@ export default function CheckoutPage() {
     if (!slug) return;
     (async () => {
       try {
-        const vr = await axios.get(
-          `${BACKENDURL}/api/vendor/${slug}`,
-        );
+        const vr = await axios.get(`${BACKENDURL}/api/vendor/${slug}`);
         const vd = vr.data.vendor;
         setVendor(vd);
         setVendorId(vd._id);
@@ -615,6 +610,35 @@ export default function CheckoutPage() {
           <p className="text-gray-500 text-sm">
             Review your items and complete checkout
           </p>
+        </div>
+
+        {/* Food Wrapped Banner */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#AE2108] to-[#7a1706] p-6 sm:p-8 mb-8">
+          <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10" />
+          <div className="absolute right-20 -bottom-16 w-40 h-40 rounded-full bg-white/10" />
+
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="max-w-lg">
+              <span className="inline-block bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                YOUR 2026 FOOD RECAP
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                Your Food Wrapped is here!
+              </h2>
+              <p className="text-white/80 text-sm sm:text-base leading-relaxed">
+                Your year in food, all wrapped up. Discover your favourite
+                meals, top vendors and your food journey this year.
+              </p>
+            </div>
+
+            <Link
+              href="/wrapped"
+              className="inline-flex items-center justify-center gap-2 bg-white text-[#AE2108] px-6 py-3 rounded-xl font-bold text-sm hover:bg-gray-100 transition whitespace-nowrap"
+            >
+              View My Wrapped
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
