@@ -277,23 +277,55 @@ export default function Wrapped() {
   // Signed-in customers load their own Wrapped straight away.
   useEffect(() => {
     if (status === "loading") return;
-    if (!session?.user) {
+
+    // Check whether the customer has a usable access token.
+    const accessToken = session?.user?.accessToken;
+
+    // If there's no valid token, allow phone-number lookup.
+    if (!accessToken) {
       setState({ phase: "askphone" });
       return;
     }
+
     let cancelled = false;
+
     (async () => {
       try {
         const res = await fetch(
           `${BACKENDURL}/api/customer/wrapped?year=${YEAR}`,
-          { headers: { Authorization: `Bearer ${session.user.accessToken}` } },
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          },
         );
+
+        // Authentication failed: fall back to phone lookup.
+        if (res.status === 401 || res.status === 403) {
+          if (!cancelled) {
+            setState({ phase: "askphone" });
+          }
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`);
+        }
+
         const json = await res.json();
-        if (!cancelled) applyResult(json);
-      } catch {
-        if (!cancelled) setState({ phase: "error" });
+
+        if (!cancelled) {
+          applyResult(json);
+        }
+      } catch (error) {
+        console.error("Wrapped fetch error:", error);
+
+        if (!cancelled) {
+          setState({ phase: "askphone" });
+        }
       }
     })();
+
     return () => {
       cancelled = true;
     };
